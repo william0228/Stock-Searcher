@@ -1,0 +1,117 @@
+._tit {
+	font-size: 30px;
+	font-weight: bold;
+}
+
+.mar_top {
+	margin-top: 80px;
+}
+
+.input-box {
+	border: 10px black;
+}
+
+.insight_table {
+	padding-left: 20px;
+	padding-right: 20px;
+}
+
+.h-five {
+	font-size: 16px;
+	margin-bottom: 20px;
+}
+
+.logo {
+	max-width: 150px;
+	max-height: 150px;
+}
+
+input[type=number]::-webkit-inner-spin-button {
+	opacity: 1
+}
+
+.main-content {
+	margin-bottom: 50px;
+}
+
+.star-icon {
+	cursor: pointer;
+}
+
+table td {
+	border-top: 0;
+	padding: 0;
+}
+
+table {
+	text-align: center;
+}
+
+highcharts-chart {
+	width: 100%;
+}
+
+.yellow {
+	color: #FEDD00;
+}
+
+.card-image {
+	width: 100%;
+	max-height: 300px;
+}
+
+.card-text {
+	font-size: 1.5em;
+}
+
+._graph {
+	width: 45%;
+	height: auto;
+}
+
+
+@media (min-width: 768px) { 
+	.card-image {
+		width: 150px;
+		max-height: 100px;
+	}
+
+	.card-text {
+		font-size: 1em;
+	}
+}
+
+/* autocomplete */
+.ng-autocomplete ::ng-deep .autocomplete-container { 
+	box-shadow: none; 
+}
+
+.ng-autocomplete ::ng-deep i {
+	display: none;
+}
+
+.ng-autocomplete ::ng-deep .input-container {
+	width: 50%;
+	margin: 0;
+}
+
+::ng-deep .mat-form-field-appearance-outline .mat-form-field-outline {
+  color: blue;
+}
+
+::ng-deep .mat-form-field-outline-start {
+  border-radius: 50px 0 0 50px !important;
+  min-width: 50px !important;
+}
+
+::ng-deep .mat-form-field-outline-end {
+  border-radius: 0 50px 50px 0 !important;
+}
+
+::ng-deep .mat-form-field-infix{
+	border-top: 0;
+ }
+
+::ng-deep .mat-form-field-suffix{
+	margin: auto;
+}

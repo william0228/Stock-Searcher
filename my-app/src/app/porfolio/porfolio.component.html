@@ -1,0 +1,124 @@
+<div class="container main-content mar_top">
+	<ngb-alert #spsAlert *ngIf="spsMessage" type="success" class="text-center my-2" (closed)="spsMessage = ''">
+		{{ spsMessage }}
+	</ngb-alert>
+
+	<ngb-alert #spdAlert *ngIf="spdMessage" type="danger" class="text-center my-2" (closed)="spdMessage = ''">
+		{{ spdMessage }}
+	</ngb-alert>
+
+	<div class="title-text py-2">My Profolio</div>
+
+	<div class="subtitle-text py-2">Money in Wallet: ${{ localStorageService.getMoney() | number : '1.2-2' }}</div>
+
+	<div>
+		<div class="card my-4" *ngFor="let item of localStorageService.getProtfolioItem()">
+			<div class="card-header">
+				<h1 class="d-inline-block m-0">{{ item.ticker }}</h1>
+				<h2 class="d-inline-block m-0 pl-2 text-muted">{{ item.name }}</h2>
+			</div>
+
+			<div class="card-body row table-text">
+				<div class="card-text col-sm-12 col-md-6">
+					<table class="table table-borderless my-auto">
+						<tr>
+							<td>Quantity:</td>
+							<td class="pull-right">{{ item.quantity | number : '1.2-2' }}</td>
+						</tr>
+						<tr>
+							<td>Avg. Cost / Share:</td>
+							<td class="pull-right">{{ item.average_cost | number : '1.2-2' }}</td>
+						</tr>
+						<tr>
+							<td>Total Cost:</td>
+							<td class="pull-right">{{ item.total_cost | number : '1.2-2' }}</td>
+						</tr>
+					</table>
+				</div>
+				<div class="card-text col-sm-12 col-md-6">
+					<table class="table table-borderless my-auto"
+						[ngStyle]="{'color': (app.isGreater(item.average_cost, item.current_price)) ? 'green' : (app.isGreater(item.current_price, item.average_cost) ? 'red' : 'black') }">
+						<tr>
+							<td>Change:</td>
+							<td class="pull-right">
+								<span class="p-0 my-auto" *ngIf="app.isGreater(item.average_cost, item.current_price)"><i class="fa fa-sort-up green"></i></span>
+								<span class="p-0 my-auto" *ngIf="app.isGreater(item.current_price, item.average_cost)"><i class="fa fa-caret-down red"></i></span>
+								{{ item.change | number : '1.2-2' }}
+							</td>
+						</tr>
+						<tr>
+							<td>Current Price:</td>
+							<td class="pull-right">{{ item.current_price | number : '1.2-2' }}</td>
+						</tr>
+						<tr>
+							<td>Market Value:</td>
+							<td class="pull-right">{{ item.market_value | number : '1.2-2' }}</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+
+			<div class="card-footer">
+				<div class="pull-right">
+					<button type="button" class="btn btn-primary mx-2 my-1" data-toggle="modal" data-target="#buyModal" (click)="clearForm(); setModal(item.ticker, item.current_price);">Buy</button>
+					<button *ngIf="sellShow(item.ticker)" type="button" class="btn btn-danger mx-2 my-1" data-toggle="modal" data-target="#sellModal" (click)="clearForm(); setModal(item.ticker, item.current_price)">Sell</button>
+				</div>
+			</div>
+		</div>
+		
+		<div *ngIf="localStorageService.getProtfolioCount() == 0">
+			<div class="alert alert-warning text-center" role="alert">
+				Currently you don't have any stock.
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Buy modal -->
+<div class="modal fade" id="buyModal" tabindex="-1" role="dialog" aria-labelledby="buyModalLabel" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3 class="modal-title my-auto" id="exampleModalLabel">{{ trade_ticker }}</h3>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div> Current Price: {{ current_price | number : '1.2-2' }} </div>
+				<div> Money in Wallet: ${{ localStorageService.getMoney() | number : '1.2-2' }} </div>
+				<div> Quantity: <input type="number" value="0" min="0" [formControl]="amount"></div>
+				<div *ngIf="current_price * amount.value > localStorageService.getMoney()" class="text-danger">Not enough money in wallet!</div>
+			</div>
+			<div class="modal-footer d-flex justify-content-between">
+				<span>Total: {{ current_price * amount.value | number: '1.2-2' }}</span>
+				<button type="button" class="btn btn-success" [class.disabled]="current_price * amount.value > localStorageService.getMoney()" (click)="buyStock(trade_ticker, current_price); changespsMessage(); spdMessage = '';" data-dismiss="modal">Buy</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<!-- Sell modal -->
+<div class="modal fade" id="sellModal" tabindex="-1" role="dialog" aria-labelledby="sellModalLabel" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3 class="modal-title my-auto" id="exampleModalLabel">{{ trade_ticker }}</h3>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div> Current Price: {{ current_price | number : '1.2-2' }} </div>
+				<div> Money in Wallet: ${{ localStorageService.getMoney() | number : '1.2-2' }} </div>
+				<div> Quantity: <input type="number" value="0" min="0" [formControl]="amount"></div>
+				<div *ngIf="amount.value > getQuantity(trade_ticker)" class="text-danger">You cannot sell the stocks that you don't have!</div>
+			</div>
+			<div class="modal-footer d-flex justify-content-between">
+				<span>Total: {{ current_price * amount.value | number: '1.2-2' }}</span>
+				<button type="button" class="btn btn-success" [class.disabled]="amount.value > getQuantity(trade_ticker)" (click)="sellStock(trade_ticker, current_price); changespdMessage(); spsMessage = '';" data-dismiss="modal">Sell</button>
+			</div>
+		</div>
+	</div>
+</div>

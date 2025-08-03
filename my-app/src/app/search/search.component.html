@@ -1,0 +1,355 @@
+<div class="container px-2 py-2 main-content mar_top">
+	<div class= "row">
+		<h1 class="d-flex justify-content-center _tit">STOCK SEARCH</h1>
+	</div>
+
+	<div class="d-flex justify-content-center">
+		<form>
+			<mat-form-field class="example-full-width" appearance="outline">
+				<input matInput
+					placeholder="Enter stock ticker symbol" 
+					[(ngModel)]="selectedTicker"
+					[matAutocomplete]="auto"
+					[formControl]="searchCtrl"
+					#search (keyup.enter)="search.blur();">
+	
+				<button matSuffix mat-icon-button (click)="redirect(searchCtrl.value); search.blur();">
+					<mat-icon>search</mat-icon>
+				</button>
+	
+				<button matSuffix mat-icon-button (click)="clearSelection(); search.blur();">
+					<mat-icon>close</mat-icon>
+				</button>
+				
+				
+				<mat-autocomplete [panelWidth]="300" #auto="matAutocomplete" (optionSelected)="onSelected()"
+					[displayWith]="displayWith">
+	
+					<mat-option *ngIf="isLoading && didi" class="is-loading">
+						<mat-spinner [diameter]="35"></mat-spinner>
+					</mat-option>
+	
+					<ng-container *ngIf="!isLoading && didi">
+						<mat-option *ngFor="let item of filteredTicker" [value]="item">
+							<span>{{item.ticker}} <span class="text-secondary"> | ({{item.description}}) </span> </span>
+						</mat-option>
+					</ng-container>
+	
+				</mat-autocomplete>
+			</mat-form-field>
+		</form>
+		
+		<ng-autocomplete class="d-none"></ng-autocomplete>
+	</div>
+
+
+	<!-- watchlist alert -->
+	<ngb-alert #wsAlert *ngIf="wsMessage" type="success" (closed)="wsMessage = ''" class="text-center">
+		{{ wsMessage }}
+	</ngb-alert>
+
+	<ngb-alert #wdAlert *ngIf="wdMessage" type="danger" (closed)="wdMessage = ''" class="text-center">
+		{{ wdMessage }}
+	</ngb-alert>
+
+	<!-- buy/sell alert -->
+	<ngb-alert #psAlert *ngIf="psMessage" type="success" (closed)="psMessage = ''" class="text-center">
+		{{ psMessage }}
+	</ngb-alert>
+
+	<ngb-alert #pdAlert *ngIf="pdMessage" type="danger" (closed)="pdMessage = ''" class="text-center">
+		{{ pdMessage }}
+	</ngb-alert>
+
+	<!-- no data alert -->
+	<div *ngIf="noData && (app.data.ticker != '')" class="alert alert-danger text-center" role="alert">
+		No data found. Please enter a valid Ticker
+	</div>
+
+	<!-- empty data alert -->
+	<div *ngIf="emptyInput" class="alert alert-danger text-center" role="alert">
+		Please enter a valid Ticker
+	</div>
+
+	<mat-spinner *ngIf="tickerLoading" class="mt-3 mx-auto" [diameter]="35"></mat-spinner>
+
+	<div *ngIf="(this.app.data.prevUrl && show)">
+		<div class="row pt-4">
+			<div class="col-4">
+				<h1 class="font-weight-bold">
+					{{ app.data.ticker }}
+					<span>
+						<i *ngIf="inList" 
+							class="fa fa-star star-icon yellow"
+							(click)="checkWatchList(); changewdMessage(); wsMessage = '';"></i>
+						<i *ngIf="!inList" 
+							class="fa fa-star-o star-icon"
+							(click)="checkWatchList(); changewsMessage(); wdMessage = '';"></i>
+					</span>
+				</h1>
+				<h3 class="text-secondary font-weight-bold">{{ app.data.name }}</h3>
+				<div class="text-secondary font-weight-bold">{{ app.data.exchange }}</div>
+			</div>
+	
+			<div class="col-4 my-auto">
+				<div class="d-flex justify-content-center">
+					<img src="{{ app.data.logo }}" class="logo" alt="No logo">
+				</div>
+			</div>
+	
+			<div class="col-4 d-flex align-items-end flex-column">
+					<h2 class="font-weight-bold" [ngStyle]="{'color': (app.data.dp > 0 ) ? 'green' : ((app.data.dp < 0) ? 'red' : 'black') }">
+						{{ app.data.c | number : '1.2-2' }}
+					</h2>
+					<h5 class="font-weight-bold" [ngStyle]="{'color': (app.data.dp > 0 ) ? 'green' : ((app.data.dp < 0) ? 'red' : 'black') }">
+						<span *ngIf="app.data.dp > 0"><i class="fa fa-sort-up my-auto green"></i></span>
+						<span *ngIf="app.data.dp < 0"><i class="fa fa-caret-down my-auto red"></i></span>
+						{{ app.data.d | number : '1.2-2' }} ({{ app.data.dp | number : '1.2-2' }}%)
+					</h5>
+					<div class="text-secondary">{{ getNow() }}</div>
+			</div>
+		</div>
+		
+		<div>
+			<button type="button" class="btn btn-success mr-4 my-2" data-toggle="modal" data-target="#buyModal" (click)="clearForm()">Buy</button>
+			<button *ngIf="sellShow(app.data.ticker)" type="button" class="btn btn-danger my-2" data-toggle="modal" data-target="#sellModal" (click)="clearForm()">Sell</button>
+		</div>
+
+		<div class="row my-2">
+			<div *ngIf="compareMarket()" class="d-flex justify-content-center text-success font-weight-bold pt-4">
+				Market is open
+			</div>
+			<div *ngIf="!compareMarket()" class="d-flex justify-content-center text-danger font-weight-bold pt-4">
+				Market closed on {{ app.data.t }}
+			</div>
+		</div>
+		
+		<div class="row my-2">
+			<mat-tab-group mat-align-tabs="center" animationDuration="0ms" selectedIndex="0" disableRipple>
+				<mat-tab label="Summary">
+					<ng-template matTabContent>
+						<div class="container mt-2">
+							<div class="row">
+								<div class="col-sm-12 col-md-4">
+									<div class="d-flex justify-content-center">
+										<table class="table table-borderless mx-auto">
+											<tr>
+												<td class="pr-2 font-weight-bold">High Price:</td>
+												<td>{{ app.data.h | number : '1.2-2' }}</td>
+											</tr>
+											<tr>
+												<td class="pr-2 font-weight-bold">Low Price:</td>
+												<td>{{ app.data.l | number : '1.2-2' }}</td>
+											</tr>
+											<tr>
+												<td class="pr-2 font-weight-bold">Open Price:</td>
+												<td>{{ app.data.o | number : '1.2-2' }}</td>
+											</tr>
+											<tr>
+												<td class="pr-2 font-weight-bold">Prev. Close:</td>
+												<td>{{ app.data.pc | number : '1.2-2' }}</td>
+											</tr>
+										</table>
+									</div>
+		
+									<div class="mt-4">
+										<div class="text-center text-decoration-underline h-five">About the company</div>
+										<div><span class="font-weight-bold">IPO Start Date: </span>{{ app.data.ipo }}</div>
+										<div><span class="font-weight-bold">Industry: </span>{{ app.data.finnhubIndustry }}</div>
+										<div><span class="font-weight-bold">Webpage: </span><a href="{{ app.data.weburl }}"class="text-decoration-none" target="_blank">{{ app.data.weburl }}</a></div>
+										<div><span class="font-weight-bold">Company peers:</span></div>
+										<a *ngFor="let item of app.data.peer" routerLink="/search/{{ item }}" (click)="redirect(item)" class="text-decoration-none">
+											{{ item }},
+										</a>
+									</div>
+								</div>
+								<div class="col-sm-12 col-md-8">
+									<highcharts-chart
+										[Highcharts]="hourHighcharts"
+										[options]="hourChart"
+										class="d-flex justify-content-center"
+									></highcharts-chart>
+								</div>
+							</div>
+						</div>
+					</ng-template>
+				</mat-tab>
+	
+				<mat-tab label="Top News">
+					<ng-template matTabContent>
+						<div class="row justify-content-center mx-2">
+							<div class="card col-sm-12 col-md-5 mx-2 my-2 card-style" *ngFor="let item of app.data.news" data-toggle="modal" [attr.data-target]="'#' + item.id">
+								<div class="card-body row">
+									<img src="{{ item.image }}" class="card-image col-sm-12 col-md-4 m-auto">
+									<div class="card-text col-md-12 col-lg-6 m-auto">{{ item.headline }}</div>
+								</div>
+							</div>
+						</div>
+				</ng-template>
+				</mat-tab>
+	
+				<mat-tab label="Charts">
+					<ng-template matTabContent>
+						<div class="row">
+							<highcharts-chart
+								class="col-12"
+								[Highcharts]="complexHighcharts"
+								[options]="complexChart"
+							></highcharts-chart>
+						</div>
+					</ng-template>
+				</mat-tab>
+
+				<mat-tab label="Insights">
+					<ng-template matTabContent>
+						<h1 class="d-flex justify-content-center py-2">Social Sentiments</h1>
+						<table class="table d-flex justify-content-center">
+							<tbody>
+								<tr>
+									<th class="table-secondary insight_table" scope="row">{{ app.data.ticker }}</th>
+									<th class="table-secondary insight_table">Reddit</th>
+									<th class="table-secondary insight_table">Twitter</th>
+								</tr>
+								<tr>
+									<th class="table-secondary insight_table" scope="row">Total Mentions</th>
+									<td class="align-middle insight_table">{{ app.data.reddit_mention }}</td>
+									<td class="align-middle insight_table">{{ app.data.twitter_mention }}</td>
+								</tr>
+								<tr>
+									<th class="table-secondary insight_table" scope="row">Positive Mentions</th>
+									<td class="align-middle insight_table">{{ app.data.reddit_positiveMention }}</td>
+									<td class="align-middle insight_table">{{ app.data.twitter_positiveMention }}</td>
+								</tr>
+								<tr>
+									<th class="table-secondary insight_table" scope="row">Negative Mentions</th>
+									<td class="align-middle insight_table">{{ app.data.reddit_negativeMention }}</td>
+									<td class="align-middle insight_table">{{ app.data.twitter_negativeMention }}</td>
+								</tr>
+							</tbody>
+						</table>
+
+						<div class="row">
+							<div class="col-sm-12 col-md-6">
+								<highcharts-chart
+									class="d-flex justify-content-center"
+									[Highcharts]="columnHighcharts"
+									[options]="columnChart"
+								></highcharts-chart>
+							</div>
+							<div class="col-sm-12 col-md-6">
+								<highcharts-chart
+									class="d-flex justify-content-center"
+									[Highcharts]="insightHighcharts"
+									[options]="insightChart"
+								></highcharts-chart>
+							</div>
+						</div>
+					</ng-template>
+				</mat-tab>
+			</mat-tab-group>
+		</div>
+	</div>
+	
+
+	
+</div>
+
+<!-- News modal -->
+<div *ngFor="let item of app.data.news" class="modal fade" id="{{ item.id }}" tabindex="-1" role="dialog" aria-labelledby="newsModalLabel" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			
+			<div class="modal-header">
+				<div>
+					<h2 class="modal-title" id="exampleModalLabel">{{ item.source }}</h2>
+					<div class="text-secondary">{{ item.datetime }}</div>
+				</div>
+				<hr>
+				
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+
+			<div class="modal-body">
+				<h5>{{ item.headline }}</h5>
+				<div>{{ item.summary }}</div>
+				<div><span class="text-secondary">For more details click </span><a href="{{ item.url }}" class="text-decoration-none" target="_blank">here</a></div>
+				
+				<br>
+				
+				<div class="border p-2 mt-4">
+					<div>Share</div>
+					
+					<div class="my-2">
+						<a class="twitter-share-button mx-1"
+							href="https://twitter.com/intent/tweet?text={{ item.headline }}&url={{ item.url }}"
+							target="_blank">
+							<i class="fa fa-twitter fa-2x"></i>
+						</a>
+
+						<a href="https://www.facebook.com/sharer/sharer.php?u={{ item.url }}" target="_blank" rel="noopener">
+							<i class="fa fa-facebook-square fa-2x"></i>
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Buy modal -->
+<form>
+	<div class="modal fade" id="buyModal" tabindex="-1" role="dialog" aria-labelledby="buyModalLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h3 class="modal-title my-auto" id="exampleModalLabel">{{ app.data.ticker }}</h3>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div> Current Price: {{ app.data.c | number : '1.2-2' }} </div>
+					<div> Money in Wallet: ${{ localStorageService.getMoney()| number : '1.2-2' }} </div>
+					<div> Quantity: 
+						<input type="number" value="0" min="0" [formControl]="amount">
+					</div>
+					<div *ngIf="app.data.c * amount.value > localStorageService.getMoney()" class="text-danger">Not enough money in wallet!</div>
+				</div>
+				<div class="modal-footer d-flex justify-content-between">
+					<span>Total: {{ app.data.c * amount.value | number: '1.2-2' }}</span>
+					<button type="button" class="btn btn-success" [class.disabled]="app.data.c * amount.value > localStorageService.getMoney()" (click)="buyStock(app.data.ticker, app.data.name, app.data.c); changepsMessage(); pdMessage = '';" data-dismiss="modal">Buy</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</form>
+
+<!-- Sell modal -->
+<form>
+	<div class="modal fade" id="sellModal" tabindex="-1" role="dialog" aria-labelledby="sellModalLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h3 class="modal-title my-auto" id="exampleModalLabel">{{ app.data.ticker }}</h3>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div> Current Price: {{ app.data.c | number : '1.2-2' }} </div>
+					<div> Money in Wallet: ${{ localStorageService.getMoney() | number : '1.2-2' }} </div>
+					<div> Quantity: 
+						<input type="number" value="0" min="0" [formControl]="amount">
+					</div>
+					<div *ngIf="amount.value > getQuantity(app.data.ticker)" class="text-danger">You cannot sell the stocks that you don't have!</div>
+				</div>
+				<div class="modal-footer d-flex justify-content-between">
+					<span>Total: {{ app.data.c * amount.value | number: '1.2-2' }}</span>
+					<button type="button" class="btn btn-success" [class.disabled]="amount.value > getQuantity(app.data.ticker)" (click)="sellStock(app.data.ticker, app.data.c); changepdMessage(); psMessage = '';" data-dismiss="modal">Sell</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</form>

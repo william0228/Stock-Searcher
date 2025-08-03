@@ -1,0 +1,35 @@
+<nav class="navbar navbar-dark navbar-expand-lg bg-primary fixed-top">
+	<a class="navbar-brand text-white" routerLink="{{ this.app.data.prevUrl }}">Stock Search</a>
+	<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+		<span class="navbar-toggler-icon"></span>
+	</button>
+
+	<div class="collapse navbar-collapse" id="navbarSupportedContent">
+		<ul class="navbar-nav ml-auto">
+			<li class="my-1">
+				<a class="nav-link active text-right rad_border" 
+					data-toggle="collapse"
+					data-target=".navbar-collapse.show"
+					[class._border]="app.navbar_border[0]" 
+					routerLink="{{ this.app.data.prevUrl }}"
+					(click)="navbarClick(0)">Search</a>
+			</li>
+			<li class="my-1">
+				<a class="nav-link text-right rad_border"  
+					data-toggle="collapse"
+					data-target=".navbar-collapse.show"
+					[class._border]="app.navbar_border[1]" 
+					routerLink="watchlist"
+					(click)="navbarClick(1)">Watchlist</a>
+			</li>
+			<li class="my-1">
+				<a class="nav-link text-right rad_border"  
+					data-toggle="collapse"
+					data-target=".navbar-collapse.show"
+					[class._border]="app.navbar_border[2]" 
+					routerLink="porfolio"
+					(click)="navbarClick(2)">Portfolio</a>
+			</li>
+		</ul>
+	</div>
+</nav>

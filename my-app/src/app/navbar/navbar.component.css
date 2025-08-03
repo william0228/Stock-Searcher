@@ -1,0 +1,9 @@
+._border {
+    border: 1px solid white;
+    border-radius: 10px;
+}
+
+.rad_border {
+    padding-right: 5px;
+}
+

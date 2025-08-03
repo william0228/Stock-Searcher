@@ -1,0 +1,35 @@
+<div class="container main-content mar_top">
+	<div class="title-text py-2">My Watchlist</div>
+
+	<div class="row">
+		<div class="card mb-2 ccc" *ngFor="let item of localStorageService.getWatchlistItem()">
+			<button type="button" class="close no-hover">
+				<span class="pull-right watchlist-button with-hover" aria-hidden="true" (click)="removeData(item.ticker)">&times;</span>
+			</button>
+			<div class="card-body row p-0 " [routerLink]="['/search/', item.ticker]">
+				<div class="col pl-4 my-auto">
+					<div class="card-big py-1 m-0 ">{{ item.ticker }}</div>
+					<div class="card-medium pt-1 pb-2 m-0">{{ item.name }}</div>
+				</div>
+				<div class="col d-flex align-items-end flex-column my-auto">
+					<div class="card-big py-1 pr-3 m-0 pull-right"
+						[ngStyle]="{'color': (item.dp > 0 ) ? 'green' : ((item.dp < 0) ? 'red' : 'black') }">
+						{{ item.c | number : '1.2-2' }}
+					</div>
+					<div class="card-medium pt-1 pb-2 pr-3 m-0 pull-right"
+						[ngStyle]="{'color': (item.dp > 0 ) ? 'green' : ((item.dp < 0) ? 'red' : 'black') }">
+						
+						<span *ngIf="item.dp > 0"><i class="fa fa-sort-up my-auto green"></i></span>
+						<span *ngIf="item.dp <= 0"><i class="fa fa-caret-down my-auto red"></i></span>
+						{{ item.d | number : '1.2-2' }} ({{ item.dp | number : '1.2-2' }}%)
+					</div>
+				</div>
+			</div>
+		</div>
+		<div *ngIf="localStorageService.getWatchlistCount() == 0">
+			<div class="alert alert-warning text-center" role="alert">
+				Currently you don't have any stock in your watchlist.
+			</div>
+		</div>
+	</div>
+</div>

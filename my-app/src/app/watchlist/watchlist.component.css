@@ -1,0 +1,58 @@
+.mar_top {
+	margin-top: 80px;
+}
+
+.ccc {
+	cursor: pointer;
+}
+
+.container {
+	padding-left: 10%;
+	padding-right: 10%;
+}
+
+.main-content {
+	margin-bottom: 50px;
+}
+
+.close-icon {
+	cursor: pointer;
+}
+
+.title-text {
+	font-size: 30px;
+	font-weight: bold;
+	margin-top: 30px;
+	margin-bottom: 30px;
+}
+
+.watchlist-button {
+	padding: 1rem;
+	margin: -1rem -1rem -1rem auto;
+}
+
+.card-big {
+	font-size: 20px;
+	font-weight: bold;
+}
+
+.card-medium {
+	font-size: 14px;
+	font-weight: bold;
+}
+
+.red {
+	color: red;
+}
+
+.green {
+	color: green;
+}
+
+.no-hover:hover {
+	cursor: default;
+}
+
+.with-hover:hover {
+	cursor: pointer;
+}
